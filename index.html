@@ -94,6 +94,9 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .pv .hld{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:4px solid #e11d48;animation:pd 1.3s ease-out infinite;pointer-events:none}
 @keyframes pd{0%{transform:scale(1);opacity:1}100%{transform:scale(7);opacity:0}}
 .hvl{margin:3px 0}.hv{display:inline-block;margin:0;padding:3px 9px;border-radius:999px;background:#e8f0fe;color:#1a3f8f;font-size:13px;font-weight:600}.hv i{font-style:normal;color:#5b6b8c;font-weight:500;margin-left:4px}
+.cur{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cur>div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.cur label{display:block;color:var(--sub);font-size:11.5px;margin-bottom:2px}.cur b{font-size:14px}.cur i{display:block;font-style:normal;color:var(--sub);font-size:11px;margin-top:2px}
+.tl .r{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.tl .r:first-child{border-top:0;padding-top:2px}.tl .y{flex:0 0 auto;min-width:72px;font-weight:700;color:var(--navy2)}.tl .s{color:var(--sub);font-size:12.5px;margin-top:2px}
+@media(max-width:700px){.cur{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <div id="pin"><div class="pc" id="pcard"><div class="logo">AJOU</div><h2>아주대 호실 조회</h2><p>시설팀 내부용 · 비밀번호를 입력하세요</p>
 <input id="pw" type="password" inputmode="numeric" autocomplete="off" maxlength="12"><button id="ub">잠금 해제</button><div class="pe" id="pe"></div></div></div>
@@ -131,13 +134,23 @@ function search(){const q=$('q').value.normalize('NFC').replace(/\s+/g,' ').trim
  $('res').innerHTML=R.length?rowsHTML()
   :`<div class="empty"><div class="ic">🙅</div><b>검색 결과가 없어요</b>호실번호나 이름 일부만 입력해 보세요.</div>`;
  if(wide()){if(R.length)op(0,1);else $('detail').innerHTML=''}}
+const PARTS=[['c','천장'],['wl','벽체'],['fl','바닥'],['bl','블라인드'],['e','기타']];
+function curHTML(x){const L=(x.w||[]).filter(v=>v[2]).sort((a,b)=>(a[2].dt||'').localeCompare(b[2].dt||''));if(!L.length)return '';
+ const cell=(k,lab)=>{let v='',src='';L.forEach(w=>{if(w[2][k]){v=w[2][k];src=w[1]}});
+  return `<div><label>${lab}</label><b>${v?esc(v):'<span class="mut">-</span>'}</b><i>${esc(src)}</i></div>`};
+ return `<div class="full"><label>현재 마감 (최근 공사 기준)</label><div class="cur">${PARTS.slice(0,4).map(p=>cell(p[0],p[1])).join('')}</div></div>`}
+function tlHTML(x){const W=x.w||[];if(!W.length)return '<span class="mut">이력 없음</span>';
+ return '<div class="tl">'+[...W].sort((a,b)=>b[0]-a[0]||((b[2]||{}).dt||'').localeCompare((a[2]||{}).dt||'')).map(v=>{const d=v[2];
+  const s=d?PARTS.filter(p=>d[p[0]]).map(p=>p[1]+' '+d[p[0]]).join(' · '):'';
+  return `<div class="r"><div class="y">${esc(v[1])}</div><div>${d?`<div>${esc(d.n||'')}</div>${d.dt?`<div class="s">${esc(d.dt)}${d.doc?' · '+esc(d.doc):''}</div>`:''}${s?`<div class="s">${esc(s)}</div>`:''}`:'<div class="s">상세 정리 전</div>'}</div></div>`}).join('')+'</div>'}
 function card(x){const fl=S.filter(y=>y.b==x.b&&y.f==x.f);
  return `<div class="det" data-cw><div class="loc">${esc(x.b)} · ${esc(x.f)}</div><h2>${esc(x.r)}호 ${esc(x.n)}</h2><div class="kv">
  <div><label>용도</label><b>${esc(x.u)||'-'}</b></div><div><label>관리부서</label><b>${esc(x.d)||'-'}</b></div>
  <div><label>전용면적</label><b>${x.a??'-'} ㎡</b></div><div><label>바닥</label><b>${esc(x.fl)||'<span class="mut">-</span>'}</b></div>
  <div class="full"><label>천장</label><b>${esc(x.c)||'<span class="mut">-</span>'}</b>${asb(x)}</div>
  <div class="full"><label>냉난방</label>${hvHTML(x)}</div>
- <div class="full"><label>공사이력</label>${chips(x.w)}<div class="code"></div></div></div></div>
+ ${curHTML(x)}
+ <div class="full"><label>공사이력</label>${tlHTML(x)}</div></div></div>
  ${planHTML(x)}
  <div class="ph" style="border-top:1px solid var(--line)">같은 층 호실 <span class="n">${fl.length}개</span></div>
  <table class="ft"><tr><th>호실</th><th>호실명</th><th>천장</th><th>공사</th></tr>${fl.map(y=>`<tr class="c ${y===x?'hit':''}" onclick="openX(${S.indexOf(y)})"><td><b>${esc(y.r)}</b></td><td>${esc(y.n)}</td><td>${esc(y.c)||'<span class="mut">-</span>'}${asb(y)}</td><td>${chips(y.w)}</td></tr>`).join('')}</table>`}
