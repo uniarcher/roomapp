@@ -136,10 +136,10 @@ function search(){const q=$('q').value.normalize('NFC').replace(/\s+/g,' ').trim
  if(wide()){if(R.length)op(0,1);else $('detail').innerHTML=''}}
 const PARTS=[['c','천장'],['wl','벽체'],['fl','바닥'],['bl','블라인드'],['e','기타']];
 const wdt=v=>(v[2]&&v[2].dt)||String(v[0]),wcmp=(a,b)=>wdt(a).localeCompare(wdt(b))||a[0]-b[0]||String(a[1]).localeCompare(String(b[1]),undefined,{numeric:true});
-function curHTML(x){const L=(x.w||[]).filter(v=>v[2]).sort(wcmp);if(!L.length)return '';
+function curHTML(x){const L=(x.w||[]).filter(v=>v[2]).sort(wcmp),A=asb(x);if(!L.length)return A?`<div class="full"><label>현재 마감</label>${A}</div>`:'';
  const cell=(k,lab)=>{let v='',src='';L.forEach(w=>{if(w[2][k]){v=w[2][k];src=w[1]}});
   return `<div><label>${lab}</label><b>${v?esc(v):'<span class="mut">-</span>'}</b><i>${esc(src)}</i></div>`};
- return `<div class="full"><label>현재 마감 (최근 공사 기준)</label><div class="cur">${PARTS.slice(0,4).map(p=>cell(p[0],p[1])).join('')}</div></div>`}
+ return `<div class="full"><label>현재 마감 (최근 공사 기준)${A?' '+A:''}</label><div class="cur">${PARTS.slice(0,4).map(p=>cell(p[0],p[1])).join('')}</div></div>`}
 function tlHTML(x){const W=x.w||[];if(!W.length)return '<span class="mut">이력 없음</span>';
  return '<div class="tl">'+[...W].sort((a,b)=>wcmp(b,a)).map(v=>{const d=v[2];
   const s=d?PARTS.filter(p=>d[p[0]]).map(p=>p[1]+' '+d[p[0]]).join(' · '):'';
@@ -147,9 +147,7 @@ function tlHTML(x){const W=x.w||[];if(!W.length)return '<span class="mut">이력
 function card(x){const fl=S.filter(y=>y.b==x.b&&y.f==x.f);
  return `<div class="det" data-cw><div class="loc">${esc(x.b)} · ${esc(x.f)}</div><h2>${esc(x.r)}호 ${esc(x.n)}</h2><div class="kv">
  <div><label>용도</label><b>${esc(x.u)||'-'}</b></div><div><label>관리부서</label><b>${esc(x.d)||'-'}</b></div>
- <div><label>전용면적</label><b>${x.a??'-'} ㎡</b></div><div><label>바닥</label><b>${esc(x.fl)||'<span class="mut">-</span>'}</b></div>
- <div class="full"><label>천장</label><b>${esc(x.c)||'<span class="mut">-</span>'}</b>${asb(x)}</div>
- <div class="full"><label>냉난방</label>${hvHTML(x)}</div>
+ <div><label>전용면적</label><b>${x.a??'-'} ㎡</b></div><div><label>냉난방</label>${hvHTML(x)}</div>
  ${curHTML(x)}
  <div class="full"><label>공사이력</label>${tlHTML(x)}</div></div></div>
  ${planHTML(x)}
